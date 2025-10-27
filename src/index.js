@@ -104,8 +104,14 @@ module.exports = function (id, options, values) {
     self.parse(self.list)
   }
 
+  this.refresh = function() {
+    for (var i = 0; i < self.items.length; i++ ) {
+      self.items[i].reload();
+    }
+  };
+
   this.toJSON = function () {
-    var json = []
+    var json = [];
     for (var i = 0, il = self.items.length; i < il; i++) {
       json.push(self.items[i].values())
     }
@@ -145,6 +151,14 @@ module.exports = function (id, options, values) {
     self.update()
     return self
   }
+
+  this.addElement = function(elm) {
+      var item = null;
+      notCreate = (self.items.length > self.page) ? true : false;
+      item = new Item(this.valueNames, elm, notCreate);
+      self.items.push(item);
+      self.update();
+  };
 
   /* Removes object from list.
    * Loops through the list and removes objects where

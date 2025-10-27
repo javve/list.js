@@ -45,11 +45,24 @@ module.exports = function (list) {
     },
   }
 
+  const floatRegex = /^[+-]?([0-9]*[.])?[0-9]+(e[0-9]+)?$/;
+  var sortFunction;
+
   var sort = function () {
     list.trigger('sortStart')
     var options = {}
 
-    var target = arguments[0].currentTarget || arguments[0].srcElement || undefined
+    /* Re-run the existing sort, if there is one */
+    if (arguments.length == 0) {
+      if (sortFunction !== undefined) {
+        list.items.sort(sortFunction);
+        list.update();
+      }
+      list.trigger('sortComplete');
+      return;
+    } 
+
+    var target = arguments[0].currentTarget || arguments[0].srcElement || undefined // arg[0] : val, arg[1] : { order: 'asc' }
 
     if (target) {
       options.valueName = list.utils.getAttribute(target, 'data-sort')
@@ -68,8 +81,7 @@ module.exports = function (list) {
     // caseInsensitive
     // alphabet
     var customSortFunction = options.sortFunction || list.sortFunction || null,
-      multi = options.order === 'desc' ? -1 : 1,
-      sortFunction
+        multi = options.order === 'desc' ? -1 : 1;
 
     if (customSortFunction) {
       sortFunction = function (itemA, itemB) {
@@ -77,12 +89,21 @@ module.exports = function (list) {
       }
     } else {
       sortFunction = function (itemA, itemB) {
-        var sort = list.utils.naturalSort
-        sort.alphabet = list.alphabet || options.alphabet || undefined
-        if (!sort.alphabet && options.insensitive) {
-          sort = list.utils.naturalSort.caseInsensitive
+        const itemAValue = itemA.values()[options.valueName]
+        const itemBValue = itemB.values()[options.valueName]
+
+        if (floatRegex.test(itemAValue) && floatRegex.test(itemBValue)) {
+          return (parseFloat(itemAValue) - parseFloat(itemBValue)) * multi
         }
-        return sort(itemA.values()[options.valueName], itemB.values()[options.valueName]) * multi
+
+	return list.utils.naturalSort(
+          itemA.values()[options.valueName] + '',
+          itemB.values()[options.valueName] + '',
+          { 
+            caseInsensitive: !sort.alphabet && options.insensitive,
+            alphabet: list.alphabet || options.alphabet || undefined
+          }
+        ) * multi
       }
     }
 
