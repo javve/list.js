@@ -1,7 +1,8 @@
 import valueNamesUtils from '../../src/utils/value-names'
+import getPolicy from '../../src/trustetypesstub'
 
 describe('Utils / Value Names', () => {
-  let valueNames, itemEl
+  let valueNames, itemEl, policy
 
   beforeEach(() => {
     valueNames = [
@@ -14,6 +15,7 @@ describe('Utils / Value Names', () => {
       { attr: 'data-timestamp', name: 'timestamp' },
     ]
     const tempDiv = document.createElement('div')
+    policy = getPolicy()
     tempDiv.innerHTML = `
       <div data-id="1">
         <a href="http://lol.com" class="link name">Jonny</a>
@@ -43,22 +45,22 @@ describe('Utils / Value Names', () => {
   })
   describe('set', () => {
     it('should set class', () => {
-      valueNamesUtils.set(itemEl, 'born', '1337', valueNames)
+      valueNamesUtils.set(policy, itemEl, 'born', '1337', valueNames)
       const born = itemEl.querySelector('.born').innerHTML
       expect(born).toEqual('1337')
     })
     it('should set root data attribute', () => {
-      valueNamesUtils.set(itemEl, 'id', '555', valueNames)
+      valueNamesUtils.set(policy, itemEl, 'id', '555', valueNames)
       const id = itemEl.getAttribute('data-id')
       expect(id).toEqual('555')
     })
     it('should set attribute', () => {
-      valueNamesUtils.set(itemEl, 'link', 'http://foo.se/', valueNames)
+      valueNamesUtils.set(policy, itemEl, 'link', 'http://foo.se/', valueNames)
       const link = itemEl.querySelector('a').href
       expect(link).toEqual('http://foo.se/')
     })
     it('should set data attribut', () => {
-      valueNamesUtils.set(itemEl, 'timestamp', 'bar-bar', valueNames)
+      valueNamesUtils.set(policy, itemEl, 'timestamp', 'bar-bar', valueNames)
       const timestamp = itemEl.querySelector('span').getAttribute('data-timestamp')
       expect(timestamp).toEqual('bar-bar')
     })

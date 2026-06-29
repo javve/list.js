@@ -27,15 +27,15 @@ let createCleanTemplateItem = function (templateNode, valueNames) {
   return el
 }
 
-let stringToDOMElement = function (itemHTML) {
+let stringToDOMElement = function (itemHTML, policy) {
   if (typeof itemHTML !== 'string') return undefined
   if (/<tr[\s>]/g.exec(itemHTML)) {
     let tbody = document.createElement('tbody')
-    tbody.innerHTML = itemHTML
+    tbody.innerHTML = policy.createHTML(itemHTML)
     return tbody.firstElementChild
   } else if (itemHTML.indexOf('<') !== -1) {
     let div = document.createElement('div')
-    div.innerHTML = itemHTML
+    div.innerHTML = policy.createHTML(itemHTML)
     return div.firstElementChild
   }
   return undefined
@@ -45,18 +45,25 @@ let templater = {}
 
 templater.getTemplate = function (options) {
   options = options || {}
-  let valueNames = options.valueNames
+  let valueNames = options.valueNames || [];
   let parentEl = options.parentEl
   let template = options.template
 
   if (typeof template === 'function') {
     return {
+      policy: options.policy,
       valueNames: valueNames,
       type: 'dynamic',
       render: function (values) {
         let item = template(values)
-        return stringToDOMElement(item)
+        return stringToDOMElement(item, this.policy)
       },
+      get: get,
+      set: set,
+      show: show,
+      create: create,
+      remove: remove,
+      clear: clear
     }
   }
 
@@ -65,7 +72,7 @@ templater.getTemplate = function (options) {
     if (template.indexOf('<') === -1) {
       itemSource = document.getElementById(template)
     } else {
-      itemSource = stringToDOMElement(template)
+      itemSource = stringToDOMElement(template, options.policy)
     }
   } else {
     let nodes = parentEl.childNodes
@@ -84,15 +91,23 @@ templater.getTemplate = function (options) {
 
   return {
     valueNames: valueNames,
+    policy: options.policy,
     render: function (values) {
       let el = itemSource.cloneNode(true)
-      templater.set(el, values, valueNames)
+      this.set(el, values, valueNames)
       return el
     },
+    get: get,
+    set: set,
+    show: show,
+    create: create,
+    remove: remove,
+    clear: clear
   }
 }
 
-templater.get = function (el, valueNames) {
+
+function get(el, valueNames) {
   let values = {}
   let elm
   for (let i = 0, il = valueNames.length; i < il; i++) {
@@ -112,26 +127,29 @@ templater.get = function (el, valueNames) {
   return values
 }
 
-templater.set = function (el, values, valueNames) {
+function set(el, values, valueNames) {
   for (let v in values) {
     if (values[v]) {
-      valueNamesUtils.set(el, v, values[v], valueNames)
+      valueNamesUtils.set(this.policy, el, v, values[v], valueNames)
     }
   }
 }
 
-templater.create = function (values, template) {
+function create(values, template) {
   return template.render(values)
 }
-templater.remove = function (el, parentEl) {
+
+function remove(el, parentEl) {
   if (el !== undefined && el.parentNode === parentEl) {
     parentEl.removeChild(el)
   }
 }
-templater.show = function (el, parentEl) {
+
+function show(el, parentEl) {
   parentEl.appendChild(el)
 }
-templater.clear = function (parentEl) {
+
+function clear(parentEl) {
   /* .innerHTML = ''; fucks up IE */
   if (parentEl.hasChildNodes()) {
     while (parentEl.childNodes.length >= 1) {

@@ -98,7 +98,7 @@ describe('Create', () => {
         'list',
         {
           valueNames: ['name'],
-          item: '<tr><span class="name"></span></tr>',
+          item: '<tr><td><span class="name"></span></td></tr>',
         },
         [{ name: 'Jonny' }]
       )
