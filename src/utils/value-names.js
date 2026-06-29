@@ -17,7 +17,7 @@ let getDefinitionFromName = function (name, valueNames) {
     }
   }
 }
-let set = function (el, name, value, valueNames) {
+let set = function (policy, el, name, value, valueNames) {
   let elm = undefined,
     valueName = getDefinitionFromName(name, valueNames)
   if (!valueName) return
@@ -31,7 +31,7 @@ let set = function (el, name, value, valueNames) {
   } else {
     elm = getByClass(el, valueName, true)
     if (elm) {
-      elm.innerHTML = value
+      elm.innerHTML = policy.createHTML(value);
     }
   }
 }

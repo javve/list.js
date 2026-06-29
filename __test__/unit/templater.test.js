@@ -1,18 +1,26 @@
 import templater from '../../src/templater'
+import valueNames from "../../src/utils/value-names";
+import getPolicy from '../../src/trustetypesstub';
 
 describe('Templater', () => {
+  let policy
+
+  beforeEach(() => {
+    policy = getPolicy()
+  })
+
   describe('getTemplate function', () => {
     it('should get from string with div', () => {
       const item = `<div><span class="name">Foo</span></div>`
       const valueNames = ['name']
-      const template = templater.getTemplate({ template: item, valueNames })
+      const template = templater.getTemplate({ template: item, valueNames, policy: policy })
       const itemEl = template.render()
       expect(itemEl.outerHTML).toEqual('<div><span class="name"></span></div>')
     })
     it('should init with item string of a tr', () => {
       const item = `<tr><td class="name">Foo</td></tr>`
       const valueNames = ['name']
-      const template = templater.getTemplate({ template: item, valueNames })
+      const template = templater.getTemplate({ template: item, valueNames, policy: policy })
       const itemEl = template.render()
       expect(itemEl.outerHTML).toEqual('<tr><td class="name"></td></tr>')
     })
@@ -21,7 +29,7 @@ describe('Templater', () => {
         return `<div><span class="name"></span></div>`
       }
       const valueNames = ['name']
-      const template = templater.getTemplate({ template: item, valueNames })
+      const template = templater.getTemplate({ template: item, valueNames, policy: policy })
       const itemEl = template.render()
       expect(itemEl.outerHTML).toEqual('<div><span class="name"></span></div>')
     })
@@ -31,7 +39,7 @@ describe('Templater', () => {
       listEl.innerHTML = '<li><span class="name">Jonny</span></li>'
       document.body.appendChild(listEl)
       const valueNames = ['name']
-      const template = templater.getTemplate({ parentEl: document.querySelector('.list'), valueNames })
+      const template = templater.getTemplate({ parentEl: document.querySelector('.list'), valueNames, policy: policy })
       const itemEl = template.render()
       expect(itemEl.outerHTML).toEqual('<li><span class="name"></span></li>')
     })
@@ -55,8 +63,8 @@ describe('Templater', () => {
         { attr: 'value', name: 'foo' },
         { attr: 'data-timestamp', name: 'timestamp' },
       ]
-      const template = templater.getTemplate({ template: item, valueNames })
-      const itemEl = templater.create(
+      const template = templater.getTemplate({ template: item, valueNames, policy: policy })
+      const itemEl = template.create(
         {
           name: 'Sven',
           born: 1950,
@@ -86,7 +94,8 @@ describe('Templater', () => {
       document.body.appendChild(listEl)
       const item = listEl.querySelector('div')
       expect(listEl.querySelector('div')).not.toEqual(null)
-      templater.remove(item, listEl)
+      const template = templater.getTemplate({ template: () => '', valueNames: [], policy: policy })
+      template.remove(item, listEl)
       expect(listEl.querySelector('div')).toEqual(null)
     })
   })
@@ -98,7 +107,8 @@ describe('Templater', () => {
       const item = document.createElement('div')
       item.innerHTML = '<span class="name">Foo</span>'
       expect(listEl.querySelector('div')).toEqual(null)
-      templater.show(item, listEl)
+      const template = templater.getTemplate({ template: () => '', valueNames: [], policy: policy })
+      template.show(item, listEl)
       expect(listEl.querySelector('div')).not.toEqual(null)
     })
   })
@@ -109,7 +119,8 @@ describe('Templater', () => {
       listEl.innerHTML = '<div><span class="name">Foo</span></div><div><span class="name">Foo</span></div>'
       document.body.appendChild(listEl)
       expect(listEl.querySelectorAll('div').length).toEqual(2)
-      templater.clear(listEl)
+      const template = templater.getTemplate({ template: () => '', valueNames: [], policy: policy })
+      template.clear(listEl)
       expect(listEl.querySelectorAll('div').length).toEqual(0)
     })
   })
@@ -133,7 +144,8 @@ describe('Templater', () => {
         { attr: 'value', name: 'foo' },
         { attr: 'data-timestamp', name: 'timestamp' },
       ]
-      templater.set(
+      const template = templater.getTemplate({ template: () => '', valueNames, policy: policy })
+      template.set(
         itemEl,
         {
           name: 'Sven',
@@ -176,7 +188,8 @@ describe('Templater', () => {
         { attr: 'value', name: 'foo' },
         { attr: 'data-timestamp', name: 'timestamp' },
       ]
-      const values = templater.get(itemEl, valueNames)
+      const template = templater.getTemplate( { template: () => '', valueNames, policy: policy })
+      const values = template.get(itemEl, valueNames)
       expect(values).toEqual({
         name: 'Jonny',
         born: '1986',

@@ -4,7 +4,7 @@ export default function (list) {
   let prepare = {
     resetList: function () {
       list.i = 1
-      list.templater.clear(list.list)
+      list.template.clear(list.list)
       customSearch = undefined
     },
     setOptions: function (args) {

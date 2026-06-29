@@ -10,8 +10,15 @@ import {
   setSortOrder,
   clearSortOrder,
 } from '../../src/sort-buttons'
+import getPolicy from "../../src/trustetypesstub";
 
 describe('sort listeners', () => {
+  let policy
+
+  beforeEach( () => {
+    policy = getPolicy()
+  })
+
   describe('getInSensitive', () => {
     it('should be false if data-insensitive is false', () => {
       const button = document.createElement('button')
@@ -124,6 +131,7 @@ describe('sort listeners', () => {
       const template = templater.getTemplate({
         template: '<div><span class="name"></span><span class="age"></span></div>',
         valueNames: ['name', 'age'],
+        policy: policy
       })
       this.items = [
         new Item({ name: 'Jonny', age: '34' }, { template }),

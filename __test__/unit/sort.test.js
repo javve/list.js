@@ -1,4 +1,4 @@
-/* 
+/*
 sort(items, column, options = {
   order: 'desc',
   alphabet: undefined,
@@ -12,12 +12,14 @@ import naturalSort from 'string-natural-compare'
 import Item from '../../src/item'
 import sort from '../../src/sort'
 import templater from '../../src/templater'
+import getPolicy from '../../src/trustetypesstub'
 
 describe('sort', () => {
   beforeEach(() => {
     const template = templater.getTemplate({
       template: '<div><span class="v"></span></div>',
       valueNames: ['v'],
+      policy: getPolicy()
     })
     this.items = []
     this.setValues = (values) => {

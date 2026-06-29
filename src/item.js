@@ -24,7 +24,7 @@ export default function (initValues, options) {
         item._values[name] = newValues[name]
       }
       if (item.elm) {
-        templater.set(item.elm, item.values(), item.template.valueNames)
+        item.template.set(item.elm, item.values(), item.template.valueNames)
       }
     } else {
       return item._values

@@ -2,10 +2,12 @@ import { describe, it, expect } from 'vitest'
 
 import Item from '../../src/item'
 import templater from '../../src/templater'
+import getPolicy from "../../src/trustetypesstub";
 
 const templateParams = {
   template: '<div><span class="name"></span></div>',
   valueNames: ['name'],
+  policy: getPolicy()
 }
 
 describe('item', function () {

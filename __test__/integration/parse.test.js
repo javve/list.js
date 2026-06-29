@@ -1,4 +1,5 @@
 import List from '../../src/index'
+import getPolicy from '../../src/trustetypesstub'
 
 describe('Parse', function () {
   describe('Parse class', function () {
@@ -16,6 +17,7 @@ describe('Parse', function () {
 
       list = new List('parse-list', {
         valueNames: ['name', 'born'],
+        policy: getPolicy()
       })
     })
 

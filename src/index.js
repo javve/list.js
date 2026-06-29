@@ -18,6 +18,7 @@ import { default as filter } from './filter'
 import { default as fuzzySearch } from './fuzzy-search'
 import { default as addAsyncFn } from './add-async'
 import { default as initPaginationFn } from './pagination'
+import { default as getPolicy } from './trustetypesstub';
 
 let addSortListeners = sortButtons.addSortListeners
 let clearSortOrder = sortButtons.clearSortOrder
@@ -59,6 +60,8 @@ export default function (id, options, values) {
         toArray: toArray,
       }
 
+      self.policy = getPolicy(options);
+
       self.utils.extend(self, options)
 
       self.listContainer = typeof id === 'string' ? document.getElementById(id) : id
@@ -68,9 +71,9 @@ export default function (id, options, values) {
       self.list = getByClass(self.listContainer, self.listClass, true)
 
       self.parse = parse(self)
-      self.templater = templater
       self.parseElement = vssParse
-      self.template = self.templater.getTemplate({
+      self.template = templater.getTemplate({
+        policy: self.policy,
         parentEl: self.list,
         valueNames: self.valueNames,
         template: self.item,
@@ -219,7 +222,7 @@ export default function (id, options, values) {
     let found = 0
     for (let i = 0, il = self.items.length; i < il; i++) {
       if (self.items[i].values()[valueName] === value) {
-        self.templater.remove(self.items[i].elm, self.list)
+        self.template.remove(self.items[i].elm, self.list)
         self.items.splice(i, 1)
         il--
         i--
@@ -255,7 +258,7 @@ export default function (id, options, values) {
    * Removes all items from the list
    */
   this.clear = function () {
-    self.templater.clear(self.list)
+    self.template.clear(self.list)
     self.items = []
     return self
   }
@@ -307,20 +310,20 @@ export default function (id, options, values) {
 
     self.visibleItems = []
     self.matchingItems = []
-    self.templater.clear(self.list)
+    self.template.clear(self.list)
     for (let i = 0; i < il; i++) {
       if (is[i].matching(self) && self.matchingItems.length + 1 >= self.i && self.visibleItems.length < self.page) {
         if (!is[i].elm) {
-          is[i].elm = templater.create(is[i].values(), self.template)
+          is[i].elm = self.template.create(is[i].values(), self.template)
         }
-        templater.show(is[i].elm, self.list)
+        self.template.show(is[i].elm, self.list)
         self.visibleItems.push(is[i])
         self.matchingItems.push(is[i])
       } else if (is[i].matching(self)) {
         self.matchingItems.push(is[i])
-        templater.remove(is[i].elm, self.list)
+        self.template.remove(is[i].elm, self.list)
       } else {
-        templater.remove(is[i].elm, self.list)
+        self.template.remove(is[i].elm, self.list)
       }
     }
     self.trigger('updated')

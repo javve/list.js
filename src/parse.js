@@ -15,7 +15,7 @@ export default function (list) {
 
   let parse = function (itemElements) {
     for (let i = 0, il = itemElements.length; i < il; i++) {
-      let values = list.templater.get(itemElements[i], list.valueNames)
+      let values = list.template.get(itemElements[i], list.valueNames)
       list.items.push(new Item(values, { element: itemElements[i], template: list.template }))
     }
   }
