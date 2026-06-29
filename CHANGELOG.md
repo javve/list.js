@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.5.0](https://github.com/Visma-SmartSkill/list.js/compare/list.js@v2.4.0...list.js@v2.5.0) (2026-06-29)
+
+
+### Features
+
+* add option 'policy' allowing consumers to pass in a trusted types api ([d050657](https://github.com/Visma-SmartSkill/list.js/commit/d050657383d0c130c9ab83301c8220ba70923d03))
+* add option 'policy' allowing consumers to pass in a trusted types api ([#50](https://github.com/Visma-SmartSkill/list.js/issues/50)) ([6e9dbde](https://github.com/Visma-SmartSkill/list.js/commit/6e9dbded0ced5619bb5512cceca5171c6785075f))
+
 ## [2.4.0](https://github.com/Visma-SmartSkill/list.js/compare/list.js@v2.3.2...list.js@v2.4.0) (2026-04-17)
 
 
