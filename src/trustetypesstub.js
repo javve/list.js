@@ -15,7 +15,7 @@
 
 import { default as DOMPurify } from "dompurify";
 
-const dp = DOMPurify();
+const dp = DOMPurify;
 
 const startsWithTd = /^\s*<td\b[^>]*>/i
 const startsWithTr = /^\s*<tr\b[^>]*>/i
