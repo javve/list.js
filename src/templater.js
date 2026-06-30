@@ -20,7 +20,7 @@ let createCleanTemplateItem = function (templateNode, valueNames) {
     } else {
       elm = getByClass(el, valueName, true)
       if (elm) {
-        elm.innerHTML = ''
+        elm.replaceChildren()
       }
     }
   }
@@ -48,15 +48,16 @@ templater.getTemplate = function (options) {
   let valueNames = options.valueNames || [];
   let parentEl = options.parentEl
   let template = options.template
+  let policy = getPolicy(options);
 
   if (typeof template === 'function') {
     return {
-      policy: options.policy,
+      policy: policy,
       valueNames: valueNames,
       type: 'dynamic',
       render: function (values) {
         let item = template(values)
-        return stringToDOMElement(item, this.policy)
+        return stringToDOMElement(this.policy, item)
       },
       get: get,
       set: set,
@@ -72,7 +73,7 @@ templater.getTemplate = function (options) {
     if (template.indexOf('<') === -1) {
       itemSource = document.getElementById(template)
     } else {
-      itemSource = stringToDOMElement(template, options.policy)
+      itemSource = stringToDOMElement(policy, template)
     }
   } else {
     let nodes = parentEl.childNodes
@@ -91,7 +92,7 @@ templater.getTemplate = function (options) {
 
   return {
     valueNames: valueNames,
-    policy: options.policy,
+    policy: policy,
     render: function (values) {
       let el = itemSource.cloneNode(true)
       this.set(el, values, valueNames)
