@@ -1,7 +1,21 @@
 import { default as getByClass } from './utils/get-by-class'
 import { default as getAttribute } from './utils/get-attribute'
 import { default as valueNamesUtils } from './utils/value-names'
+import { default as getPolicy } from './trustetypesstub'
 
+/**
+ * Builds a blank template element from a source node by cloning it and emptying
+ * every value slot, so it can later be filled with item data.
+ *
+ * The node is deep-cloned and its `id` removed. For each value name, the matching
+ * slot is reset: `data` value names get empty `data-*` attributes, attribute value
+ * names get their target attribute cleared, and class-based value names have their
+ * child nodes removed via `replaceChildren()`.
+ *
+ * @param {Element} templateNode - The source element to clone into a clean template.
+ * @param {Array} valueNames - The value-name definitions describing each slot.
+ * @returns {Element} The cloned element with all value slots emptied.
+ */
 let createCleanTemplateItem = function (templateNode, valueNames) {
   let el = templateNode.cloneNode(true)
   el.removeAttribute('id')
@@ -27,7 +41,18 @@ let createCleanTemplateItem = function (templateNode, valueNames) {
   return el
 }
 
-let stringToDOMElement = function (itemHTML, policy) {
+/**
+ * Parses an HTML string into a single DOM element, sanitizing it through the
+ * Trusted Types policy first. Strings containing a `<tr>` are parsed inside a
+ * `<tbody>` so the row is preserved; other markup is parsed inside a `<div>`.
+ *
+ * @param {{createHTML: (html: string) => string}} policy - Trusted Types policy
+ *   used to sanitize the markup before assigning it to `innerHTML`.
+ * @param {string} itemHTML - The HTML string to parse.
+ * @returns {Element|undefined} The first parsed element, or `undefined` when the
+ *   input is not a string or contains no markup.
+ */
+let stringToDOMElement = function (policy, itemHTML) {
   if (typeof itemHTML !== 'string') return undefined
   if (/<tr[\s>]/g.exec(itemHTML)) {
     let tbody = document.createElement('tbody')
@@ -43,6 +68,24 @@ let stringToDOMElement = function (itemHTML, policy) {
 
 let templater = {}
 
+/**
+ * Creates a template object used to render and read list items.
+ *
+ * Supports three template sources: a function (dynamic templates rendered per
+ * value set), an HTML string or element id, or the first element child of
+ * `parentEl`. Element-based templates are cloned and emptied once so each item
+ * is rendered from a clean copy.
+ *
+ * @param {Object} [options] - Template configuration.
+ * @param {Array} [options.valueNames] - The value-name definitions for each slot.
+ * @param {Element} [options.parentEl] - The list container, used to derive a
+ *   template when none is supplied.
+ * @param {Function|string} [options.template] - A render function, an HTML string,
+ *   or the id of a template element.
+ * @returns {Object} A template object exposing `render`, `get`, `set`, `show`,
+ *   `create`, `remove` and `clear`.
+ * @throws {Error} When no template source can be resolved.
+ */
 templater.getTemplate = function (options) {
   options = options || {}
   let valueNames = options.valueNames || [];
@@ -108,6 +151,14 @@ templater.getTemplate = function (options) {
 }
 
 
+/**
+ * Reads the current values out of a rendered item element.
+ *
+ * @param {Element} el - The item element to read from.
+ * @param {Array} valueNames - The value-name definitions describing each slot.
+ * @returns {Object} A map of value name to its current value (attribute, data
+ *   attribute, or inner HTML, depending on the value-name type).
+ */
 function get(el, valueNames) {
   let values = {}
   let elm
@@ -128,6 +179,15 @@ function get(el, valueNames) {
   return values
 }
 
+/**
+ * Writes the given values into a rendered item element. Only truthy values are
+ * applied; each is delegated to the value-names utility (using `this.policy` for
+ * safe content insertion).
+ *
+ * @param {Element} el - The item element to update.
+ * @param {Object} values - A map of value name to value.
+ * @param {Array} valueNames - The value-name definitions describing each slot.
+ */
 function set(el, values, valueNames) {
   for (let v in values) {
     if (values[v]) {
@@ -136,20 +196,44 @@ function set(el, values, valueNames) {
   }
 }
 
+/**
+ * Renders a new item element from the given values using the template.
+ *
+ * @param {Object} values - The values to render into the item.
+ * @param {Object} template - The template object returned by `getTemplate`.
+ * @returns {Element} The rendered item element.
+ */
 function create(values, template) {
   return template.render(values)
 }
 
+/**
+ * Removes an item element from its parent, if it is currently a child of it.
+ *
+ * @param {Element} el - The item element to remove.
+ * @param {Element} parentEl - The expected parent container.
+ */
 function remove(el, parentEl) {
   if (el !== undefined && el.parentNode === parentEl) {
     parentEl.removeChild(el)
   }
 }
 
+/**
+ * Appends an item element to the parent container, making it visible.
+ *
+ * @param {Element} el - The item element to show.
+ * @param {Element} parentEl - The container to append to.
+ */
 function show(el, parentEl) {
   parentEl.appendChild(el)
 }
 
+/**
+ * Removes all child nodes from the parent container.
+ *
+ * @param {Element} parentEl - The container to empty.
+ */
 function clear(parentEl) {
   /* .innerHTML = ''; fucks up IE */
   if (parentEl.hasChildNodes()) {
