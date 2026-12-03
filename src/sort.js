@@ -20,22 +20,14 @@ export default function (items, column, options) {
       )
     })
   } else {
-    naturalSort.alphabet = alphabet
+    let compareOptions = { caseInsensitive: !caseSensitive || !!alphabet, alphabet: alphabet }
     items.sort(function (itemA, itemB) {
-      let sortFunction = naturalSort.caseInsensitive
-      if (!alphabet) {
-        if (caseSensitive !== false) {
-          sortFunction = naturalSort
-        }
-        return sortFunction('' + itemA.values()[column], '' + itemB.values()[column]) * multi
-      } else {
-        return sortFunction('' + itemA.values()[column], '' + itemB.values()[column])
-      }
+      let result = naturalSort('' + itemA.values()[column], '' + itemB.values()[column], compareOptions)
+      return alphabet ? result : result * multi
     })
     if (alphabet && order === 'desc') {
       items.reverse()
     }
-    naturalSort.alphabet = ''
     return items
   }
 }
